@@ -27,7 +27,7 @@ Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동�
 9. [**피드백**]():
 
 
-### 1. [Parser 모듈의 목표 분석](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
+## 1. [Parser 모듈의 목표 분석](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
 
 Webserv의 설정파일은 Nginx의 설정파일과 유사합니다. 서버를 생성할 때 필요한 정보가 블록으로 그룹화(괄호) 되어있으며, 각각의 태그가 key-value 페어형태로 구조화 되어있습니다.
 
@@ -103,7 +103,7 @@ server {
 }
 ```
 
-### 2. [모듈의 사용 예시 정립](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
+## 2. [모듈의 사용 예시 정립](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
 
 ```c++
 int main() {
