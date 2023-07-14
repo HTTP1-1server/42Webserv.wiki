@@ -1,4 +1,4 @@
-## Design Sprial
+## 0. Design Sprial
 
 Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동작할 수 있도록 설계를 진행해보겠습니다.
 
@@ -29,6 +29,18 @@ Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동�
 
 ### 1. [Parser 모듈의 목표 분석](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
 
+Webserv의 설정파일은 Nginx의 설정파일과 유사합니다. 서버를 생성할 때 필요한 정보가 블록으로 그룹화(괄호) 되어있으며, 각각의 태그가 key-value 페어형태로 구조화 되어있습니다.
+
+Nginx에서 directive인 key의 경우, 문자열 형태로 문장 서두에 위치하며, 한 번이 아닌 여러 번 등장할 수 있습니다. (예시로 error_page는 두 번 등장합니다.)
+
+Value의 경우, (1)자료형도 다양하고, (2)리스트일 수도 있고, 심지어, (3)서로 다른 자료형이 혼재할 수도 있습니다.
+
+> (1) 현재 확인되는 것으로는 정수형(숫자)과 문자열
+>
+> (2) 예시의 server_name 값 참고
+>
+> (3) 예시의 error_page 값 참고
+
 예시로 사용될 설정파일을 확인해보겠습니다.
 
 ```
@@ -36,9 +48,9 @@ Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동�
 server {
   listen           80;
   host             localhost;
-  server_name      domain1.com www.domain1.com;
+  server_name      domain1.com www.domain1.com; # (2) The type of a value can be a list
   client_body_size 256;
-  error_page       404 405 html/error/error.html;
+  error_page       404 405 html/error/error.html; # (3) A value can consist of a variety of types
   error_page       500 html/error/error2.html;
   root             html;
   index            index.html;
@@ -59,4 +71,62 @@ server {
 }
 ```
 
+해당 예시에서 사용되는 구조를 추상화해보면 다음과 같이 표현할 수 있습니다.
+
+```
+# <comment>
+<server-block> {
+  <tag-key> <tag-value>
+  <tag-key> <tag-value>
+  ...
+  <other-titled-block>
+  <other-titled-block>
+}
+```
+
+- `<comment>`: 주석이고 '#'로 시작되는 구문
+- `<server-block>`: 'server'로 시작하는 블록이며, 이번 과제에서는 서버마다 이름을 붙여주지 않기 때문에 각 서버에 할당되는 값이 없습니다. (그래서 `<untitled-block>`으로 추상화 될 예정입니다.)
+- `<tag>`: 태그는 블록 안에 들어있는 각 문장이며 `<key>`와 `<value>`로 구성됩니다.
+   - `<key>`: 문장 서두에 놓이는 문자열입니다.
+   - `<value>`: `(int)`, `(string)`, `(list<int>)`, `(list<string>)`, `(list<int>, string)` 등과 같이 여러 자료형과 리스트, 튜플 등이 될 수 있습니다.
+- `<other-titled-block>`: 서버블록과 성격이 유사하지만 한 가지 다른 점은 location 키를 보시면 바로 다음 단어로 path가 오고 이것이 location key마다 할당 되는 이름(값)입니다. 그리고 로케이션 블록은 하위 태그들이 따로 존재하기 때문에 이들에 대한 접근도 서버처럼 가능해야합니다. (접근 예시, `"location"`-`"/path"`-`"auto-index"` = `"on"`)
+
+```
+<untitled-block> {
+  <tag-key> <tag-value>
+  ...
+}
+
+<titled-block> <value> {
+  <tag-key> <tag-value>
+  ...
+}
+```
+
 ### 2. [모듈의 사용 예시 정립](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
+
+```c++
+int main() {
+	Parser<LocationConfig> locationParser;
+	locationParser.setTitledBlock<Parser::String>("location");
+	locationParser.setTag<Parser::List<std::string>>("allow_method");
+
+	Parser<ServerConfig> parser;
+	parser.setUntitledBlock("server");
+	parser.setTag<Parser::Integer>("listen");
+	parser.setTag<Parser::List<std::string>>("host");
+	parser.setTag<(Parser::List<int>, Parser::String)>("error_page", ("code", "path"));
+	parser.setTag(locationParser);
+	parser.setCommentPrefix("#");
+	parser.setLineEndSuffix(";");
+	parser.setBlockBracket("{", "}");
+	parser.setDelemiters({" ", "\t"});
+
+	std::string filename("default.conf");
+	std::ifstream file(filename);
+	ServerConfig serverConfig = parser.parse(file);
+
+	int listen = serverConfig["listen"];
+	std::vector<std::string> host = serverConfig["host"];
+}
+```
