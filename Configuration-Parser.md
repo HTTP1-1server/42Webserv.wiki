@@ -8,7 +8,7 @@ Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동�
 
    해당 모듈을 사용하면 제공되는 서비스가 어떤 것인지 확인해봅니다. 요구사항을 검토하는 것으로 생각해볼 수 있습니다.
 
-2. [**모듈의 사용 예시 정립**](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#2-parser-%EB%AA%A8%EB%93%88%EC%9D%98-%EC%82%AC%EC%9A%A9-%EC%98%88%EC%8B%9C-%EC%A0%95%EB%A6%BD):
+2. [**모듈의 사용 예시 정립**](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#2-%EB%AA%A8%EB%93%88%EC%9D%98-%EC%82%AC%EC%9A%A9-%EC%98%88%EC%8B%9C-%EC%A0%95%EB%A6%BD):
 
    해당 모듈을 사용할 때 시나리오를 예상해보면서 요구사항의 부족한 부분을 점검하고, 추후 확장되거나 다른 서비스와 연계되는 부분을 사전에 고려해봅니다.
 
