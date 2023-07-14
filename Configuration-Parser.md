@@ -29,6 +29,23 @@ Webserver 설정파일의 파싱 과정이 객체를 통해서 유연하게 동�
 
 ## 1. [Parser 모듈의 목표 분석](https://github.com/HTTP1-1server/42Webserv/wiki/Configuration-Parser#design-sprial)
 
+**Parser모듈은 설정파일을 deserialization합니다.** 즉, 설정파일로부터 각 서버의 포트, 호스트, 에러코드와 에러페이지, 라우팅(로케이션), 허용 HTTP 메소드와 같은 정보를 내부에서 사용하는 객체(`ServerConfig`)로 만들어내는 기능을 수행합니다.
+
+<p align="center">
+  <img alt="deserialization" width=800 src="https://github.com/HTTP1-1server/42Webserv/assets/56729421/d2dbdc44-ce54-40f2-a658-4313e79b52eb" />
+</p>
+
+`ServerConfig` 객체에 담기는 데이터가 다양한데, **담길 데이터를 선택하는 과정**이 해당 모듈에 하드코딩 되는 것이 아닌 **사용자 입장에서 선택**할 수 있는 방법이 있으면 좋을 것 같습니다. 또한 객체가 가지고 있는 **데이터에 접근하는 방식이 통일**되어있으면 사용하기 편할 것 같다는 생각이 듭니다.
+
+이를 토대로 `Parser`모듈의 요구사항을 정한다면 아래와 같습니다.
+
+1. **Deserialization(config file -> ServerConfig object)**
+2. 파싱 방식 설정가능(**파싱할 데이터 추가하는 함수가 제공**되어야 함)
+3. 파싱된 **데이터에 접근하는 방식이 통일**되어야 함
+4. [추후 기술적으로 시도해보고 싶은 방법] 최대한 lazy하게 (파싱 원소에 접근할 때 파싱되도록)
+
+> TODO: "3. 사용 예시에서 확인된 데이터와 프로세스부터 객체화"으로 내려야 함.
+
 Webserv의 설정파일은 Nginx의 설정파일과 유사합니다. 서버를 생성할 때 필요한 정보가 블록으로 그룹화(괄호) 되어있으며, 각각의 태그가 key-value 페어형태로 구조화 되어있습니다.
 
 Nginx에서 directive인 key의 경우, 문자열 형태로 문장 서두에 위치하며, 한 번이 아닌 여러 번 등장할 수 있습니다. (예시로 error_page는 두 번 등장합니다.)
